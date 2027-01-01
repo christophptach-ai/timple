@@ -1,16 +1,19 @@
 # Timple Stimmgerät
 
-> **⚠️ Experimentell – Nutzung nicht gestattet**
->
-> Dieses Projekt ist ein privates Experiment. Es ist unfertig, kann Fehler enthalten und falsche Ergebnisse anzeigen.
->
-> Die Nutzung, Vervielfältigung, Veränderung und Weitergabe der App und des Quellcodes durch Dritte ist **nicht gestattet**. Es wird keine Lizenz erteilt. Alle Rechte vorbehalten.
->
-> Es gibt keine Gewährleistung und keinen Support.
+Privates Hobbyprojekt: ein Stimmgerät für die kanarische Timple (g – c – e – a – d). Keine öffentliche Anwendung.
 
-## Was ist das?
+> **⚠️ Experimentell – Nutzung nicht gestattet.** Die App ist unfertig, kann Fehler enthalten und falsche Ergebnisse anzeigen.
 
-Ein Stimmgerät für die kanarische Timple (g – c – e – a – d) als Web-App. Der Ton wird nur auf dem Gerät ausgewertet und weder gespeichert noch gesendet.
+## Hinweise
+
+- **Mit KI erstellt:** Die App wurde mit KI erstellt und nicht unabhängig geprüft.
+- **Keine Gewähr, kein Support:** Die App wird ohne jede Gewähr bereitgestellt. Es gibt keine Anleitung, keine Hilfe und keine Zusage für Updates. Die Nutzung erfolgt auf eigene Verantwortung.
+- **Unentgeltlich:** Die App wird nicht verkauft und nicht beworben. Sie ist nicht Teil einer gewerblichen Tätigkeit.
+- **Daten:** Der Ton vom Mikrofon wird nur auf dem jeweiligen Gerät ausgewertet. Die App speichert und überträgt ihn nicht. Gespeichert wird nur der eingestellte Kammerton, ebenfalls nur auf dem Gerät.
+
+## Nutzungsrechte
+
+Alle Rechte vorbehalten, soweit an diesem Code Schutzrechte bestehen. Eine Erlaubnis zur Nutzung, Veränderung, Weitergabe oder kommerziellen Verwertung wird nicht erteilt. Wer die App dennoch nutzt, tut dies ohne Erlaubnis und auf eigene Gefahr.
 
 ## Notiz für Änderungen
 
