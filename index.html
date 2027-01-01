@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Timple Stimmgerät</title>
+<meta name="claude:search" content="Stimmgerät für die kanarische Timple (g c e a d) mit gezeichneter Kopfplatte und antippbaren Wirbeln. Das Mikrofon erkennt die Saite, ein Zeiger zeigt die Abweichung in Cent, gestimmte Saiten werden abgehakt. Mit Referenztönen und einstellbarem Kammerton.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#8a4b1f">
+<style>
+:root{--bg:#f4ece0;--card:#fffaf2;--ink:#2b2118;--mut:#6f604f;--line:#d9cab4;--acc:#8a4b1f;--ok:#2e7d46;--off:#b3541e;--wood:#b9793f;--wood2:#8a5426;--str:#fff6e4}
+@media (prefers-color-scheme:dark){:root{--bg:#17120d;--card:#261d15;--ink:#f3eadc;--mut:#b3a28c;--line:#43372a;--acc:#e0a062;--ok:#5fc47e;--off:#f0925a;--wood:#8f5a2c;--wood2:#5f3a1a;--str:#f0dfc2}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 system-ui,sans-serif;padding:12px 16px 24px}
+main{max-width:420px;margin:0 auto}p{margin:6px 0;color:var(--mut)}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:8px 14px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+header{display:flex;justify-content:space-between;align-items:center}h1{font-size:1.15rem;margin:0}
+#auto[aria-pressed=true]{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:700}
+#meter{text-align:center}#meter svg{display:block;width:100%}
+#needle{transform:rotate(0deg);transform-origin:180px 178px;transition:transform .12s;stroke:var(--mut)}
+#note{font-size:50px;font-weight:800;fill:var(--ink)}
+#hint{font-size:1.25rem;font-weight:700;min-height:1.4em}#freq{margin:0;font-size:.9rem;font-variant-numeric:tabular-nums}
+.ok #needle{stroke:var(--ok)}.ok #note{fill:var(--ok)}.ok #hint{color:var(--ok)}
+.bad #needle{stroke:var(--off)}.bad #hint{color:var(--off)}
+</style>
+<header><h1>Timple Stimmgerät</h1><button id="auto" aria-pressed="true">Automatik</button></header>
+<div id="meter">
+<svg viewBox="0 0 360 192" aria-hidden="true">
+<g id="ticks"></g>
+<text x="34" y="186" text-anchor="middle" font-size="13" fill="var(--mut)">tief</text>
+<text x="326" y="186" text-anchor="middle" font-size="13" fill="var(--mut)">hoch</text>
+<line id="needle" x1="180" y1="128" x2="180" y2="52" stroke-width="5" stroke-linecap="round"/>
+<text id="note" x="180" y="182" text-anchor="middle">–</text>
+</svg>
+<div id="hint" aria-live="polite">Mikrofon starten und Saite zupfen</div>
+<p id="freq">&nbsp;</p>
+</div>
+
+<style>
+#head{display:block;width:100%;margin-top:4px}
+.peg{cursor:pointer;outline:none}
+.peg circle.k{fill:var(--card);stroke:var(--line);stroke-width:2}
+.peg text{fill:var(--ink);text-anchor:middle}.peg .nr{fill:var(--mut);font-size:11px}
+.peg.on circle.k{stroke:var(--acc);stroke-width:5}.peg:focus-visible circle.k{stroke:var(--ink);stroke-width:4}
+.peg.done circle.k{fill:var(--ok);stroke:var(--ok)}.peg.done text{fill:var(--bg)}.peg.done.on circle.k{stroke:var(--acc)}
+.string{stroke:var(--str);stroke-width:2;fill:none}.string.on{stroke-width:5}
+#mic{width:100%;background:var(--acc);color:var(--bg);border:0;font-weight:700;padding:14px;margin-top:10px}
+.row{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.row button{min-width:48px}
+</style>
+<svg id="head" viewBox="0 0 360 300" role="group" aria-label="Kopfplatte mit fünf Wirbeln">
+<path d="M136 300 L134 262 C112 250 108 215 112 170 C115 120 104 80 116 46 C130 22 158 34 180 14 C202 34 230 22 244 46 C256 80 245 120 248 170 C252 215 248 250 226 262 L224 300Z" fill="var(--wood)" stroke="var(--wood2)" stroke-width="3"/>
+<rect x="134" y="270" width="92" height="9" rx="2" fill="var(--str)"/><rect x="137" y="279" width="86" height="21" fill="var(--wood2)"/>
+<g id="strings"></g><g id="pegs"></g>
+</svg>
+<button id="mic">Mikrofon starten</button>
+<p id="msg" role="status"></p>
+<p>Wirbel antippen: Referenzton, und nur diese Saite wird gemessen.</p>
+<div class="row"><button id="down" aria-label="Kammerton tiefer">−</button><span>Kammerton a = <b id="a4">440</b> Hz</span><button id="up" aria-label="Kammerton höher">+</button></div>
+</main>
+
+<script>
+// s = Halbtonabstand zu a4; nx = Position am Sattel; px,py = Wirbelachse; kx = Wirbelknopf
+const S=[{n:'g',s:-2,nr:5,nx:146,px:134,py:222,kx:46},{n:'c',s:3,nr:4,nx:163,px:145,py:142,kx:46},{n:'e',s:-5,nr:3,nx:180,px:158,py:62,kx:46},{n:'a',s:0,nr:2,nx:197,px:215,py:142,kx:314},{n:'d',s:5,nr:1,nx:214,px:226,py:222,kx:314}];
+const $=id=>document.getElementById(id);
+let a4=440,sel=null,ctx,stream,an,timer,hist=[],quiet=0,mute=0,okRun=0,okIdx=-1;
+try{const v=+localStorage.getItem('a4');if(v>=430&&v<=446)a4=v}catch(e){}
+const hz=x=>a4*Math.pow(2,x.s/12);
+const audio=()=>{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();return ctx};
+
+// Skala: 50 Cent = 60 Grad
+let tk='';for(let c=-50;c<=50;c+=5){const big=c%25===0,z=Math.abs(c)<=5;
+tk+=`<line x1="180" y1="${big?14:22}" x2="180" y2="38" stroke="var(${z?'--ok':'--mut'})" stroke-width="${z?5:big?3:2}" stroke-linecap="round" transform="rotate(${c*1.2} 180 178)"/>`}
+$('ticks').innerHTML=tk;
+$('strings').innerHTML=S.map(x=>`<path class="string" d="M${x.nx} 300 L${x.nx} 272 L${x.px} ${x.py}"/>`).join('');
+$('pegs').innerHTML=S.map(x=>`<g class="peg" role="button" tabindex="0" aria-pressed="false" aria-label="${x.nr}. Saite, ${x.n}"><line x1="${x.px}" y1="${x.py}" x2="${x.kx}" y2="${x.py}" stroke="var(--wood2)" stroke-width="9"/><circle cx="${x.px}" cy="${x.py}" r="7" fill="var(--str)" stroke="var(--wood2)" stroke-width="2"/><circle class="k" cx="${x.kx}" cy="${x.py}" r="33"/><text x="${x.kx}" y="${x.py+6}" font-size="28" font-weight="800">${x.n}</text><text class="nr" x="${x.kx}" y="${x.py+22}">${x.nr}. Saite</text></g>`).join('');
+const pegs=[...$('pegs').children],strs=[...$('strings').children];
+const mark=i=>{pegs.forEach((p,j)=>p.classList.toggle('on',j===i));strs.forEach((p,j)=>p.classList.toggle('on',j===i))};
+
+function pick(i){sel=i;hist=[];okRun=0;mark(i);pegs.forEach((p,j)=>p.setAttribute('aria-pressed',j===i));
+ $('auto').setAttribute('aria-pressed',i===null);$('meter').className='';$('needle').style.transform='';
+ $('note').textContent=i===null?'–':S[i].n;$('freq').textContent=i===null?'\u00a0':`Ziel ${hz(S[i]).toFixed(1)} Hz`;
+ $('hint').textContent=i===null?'Saite zupfen':`${S[i].nr}. Saite zupfen`;
+ if(i!==null)tone(hz(S[i]))}
+pegs.forEach((p,i)=>{p.onclick=()=>pick(i);p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i)}}});
+$('auto').onclick=()=>pick(null);
+
+function tone(f){const c=audio(),t=c.currentTime,g=c.createGain();g.connect(c.destination);
+g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.4,t+.02);g.gain.exponentialRampToValueAtTime(0.0001,t+2);
+[[1,1],[2,.35],[3,.15]].forEach(([m,v])=>{const o=c.createOscillator(),h=c.createGain();o.frequency.value=f*m;h.gain.value=v;o.connect(h).connect(g);o.start(t);o.stop(t+2)});
+mute=Date.now()+2200}
+
+function setA4(d){a4=Math.min(446,Math.max(430,a4+d));$('a4').textContent=a4;if(d)pegs.forEach(p=>p.classList.remove('done'));try{localStorage.setItem('a4',a4)}catch(e){}}
+$('down').onclick=()=>setA4(-1);$('up').onclick=()=>setA4(1);setA4(0);
+
+// YIN-Tonhöhenerkennung
+function detect(buf,sr){
+ let rms=0;for(const v of buf)rms+=v*v;if(Math.sqrt(rms/buf.length)<0.008)return null;
+ const min=Math.floor(sr/1200),max=Math.ceil(sr/150),W=buf.length-max,d=new Float32Array(max+1);let sum=0;d[0]=1;
+ for(let t=1;t<=max;t++){let s=0;for(let i=0;i<W;i++){const x=buf[i]-buf[i+t];s+=x*x}sum+=s;d[t]=s*t/(sum||1)}
+ for(let t=min;t<max;t++){if(d[t]<0.15){while(t+1<max&&d[t+1]<d[t])t++;
+  const a=d[t-1],b=d[t],c=d[t+1],den=a-2*b+c;return sr/(t+(den?(a-c)/(2*den):0))}}
+ return null}
+
+function show(f){
+ let i=sel;if(i===null){let best=1e9;S.forEach((x,j)=>{const c=Math.abs(1200*Math.log2(f/hz(x)));if(c<best){best=c;i=j}})}
+ const x=S[i],ct=1200*Math.log2(f/hz(x)),ok=Math.abs(ct)<=5;
+ mark(i);$('note').textContent=x.n;
+ $('freq').textContent=`${f.toFixed(1)} Hz · Ziel ${hz(x).toFixed(1)} Hz · ${ct>0?'+':''}${Math.round(ct)} Cent`;
+ $('needle').style.transform=`rotate(${Math.max(-50,Math.min(50,ct))*1.2}deg)`;
+ $('meter').className=ok?'ok':'bad';
+ $('hint').textContent=ok?'Stimmt ✓':ct<0?'Zu tief: Saite spannen':'Zu hoch: Saite lockern';
+ okRun=ok&&okIdx===i?okRun+1:ok?1:0;okIdx=i;
+ // Haken erst nach rund einer halben Sekunde stabilem Ton
+ if(okRun>=6)pegs[i].classList.add('done');else if(Math.abs(ct)>10)pegs[i].classList.remove('done')}
+
+function tick(){
+ if(Date.now()<mute)return;
+ const buf=new Float32Array(an.fftSize);an.getFloatTimeDomainData(buf);
+ const f=detect(buf,ctx.sampleRate);
+ if(!f){if(++quiet>8)hist=[];return}
+ quiet=0;if(hist.length&&Math.abs(1200*Math.log2(f/hist[hist.length-1]))>80)hist=[];
+ hist.push(f);if(hist.length>5)hist.shift();
+ if(hist.length>=2)show([...hist].sort((a,b)=>a-b)[hist.length>>1])}
+
+function stop(){clearInterval(timer);timer=null;stream&&stream.getTracks().forEach(t=>t.stop());stream=null;$('mic').textContent='Mikrofon starten'}
+const NOMIC='Mikrofon hier nicht verfügbar. Bitte in den Browser- oder App-Einstellungen den Mikrofonzugriff für diese Seite erlauben und neu laden. Die Referenztöne funktionieren trotzdem.';
+$('mic').onclick=async()=>{
+ if(timer){stop();return}
+ const c=audio();
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+ catch(e){$('msg').textContent=e.name==='NotFoundError'?'Kein Mikrofon gefunden.':NOMIC;return}
+ an=c.createAnalyser();an.fftSize=4096;c.createMediaStreamSource(stream).connect(an);
+ $('msg').textContent='Mikrofon läuft. Eine Saite einzeln anzupfen.';$('mic').textContent='Mikrofon stoppen';
+ timer=setInterval(tick,80)};
+// Offline-Betrieb
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
