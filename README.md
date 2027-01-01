@@ -9,7 +9,7 @@ Privates Hobbyprojekt: ein Stimmgerät für die kanarische Timple (g – c – e
 - **Mit KI erstellt:** Die App wurde mit KI erstellt und nicht unabhängig geprüft.
 - **Keine Gewähr, kein Support:** Die App wird ohne jede Gewähr bereitgestellt. Es gibt keine Anleitung, keine Hilfe und keine Zusage für Updates. Die Nutzung erfolgt auf eigene Verantwortung.
 - **Unentgeltlich:** Die App wird nicht verkauft und nicht beworben. Sie ist nicht Teil einer gewerblichen Tätigkeit.
-- **Daten:** Der Ton vom Mikrofon wird nur auf dem jeweiligen Gerät ausgewertet. Die App speichert und überträgt ihn nicht. Gespeichert wird nur der eingestellte Kammerton, ebenfalls nur auf dem Gerät.
+- **Daten:** Der Ton vom Mikrofon wird nur auf dem jeweiligen Gerät ausgewertet. Die App speichert und überträgt ihn nicht. Gespeichert werden nur der eingestellte Kammerton und dass der Hinweis bestätigt wurde, ebenfalls nur auf dem Gerät.
 
 ## Nutzungsrechte
 
@@ -17,4 +17,4 @@ Alle Rechte vorbehalten, soweit an diesem Code Schutzrechte bestehen. Eine Erlau
 
 ## Notiz für Änderungen
 
-Nach jeder Änderung in `sw.js` die Nummer in `timple-v1` erhöhen.
+Nach jeder Änderung in `sw.js` die Nummer bei `CACHE` erhöhen.

@@ -1,5 +1,5 @@
 // Bei jeder Änderung an der App die Nummer erhöhen
-const CACHE='timple-v1';
+const CACHE='timple-v2';
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});
 // Nur eigene alte Caches löschen: andere Apps unter derselben github.io-Adresse teilen sich den Speicher

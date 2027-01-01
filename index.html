@@ -63,6 +63,20 @@ header{display:flex;justify-content:space-between;align-items:center}h1{font-siz
 <p id="msg" role="status"></p>
 <p>Wirbel antippen: Referenzton, und nur diese Saite wird gemessen.</p>
 <div class="row"><button id="down" aria-label="Kammerton tiefer">−</button><span>Kammerton a = <b id="a4">440</b> Hz</span><button id="up" aria-label="Kammerton höher">+</button></div>
+<style>
+footer{margin-top:20px;padding-top:8px;border-top:1px solid var(--line);font-size:.8rem}
+dialog{max-width:360px;width:calc(100% - 32px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.6)}dialog h2{margin:0 0 8px;font-size:1.1rem}dialog p{color:var(--ink)}
+#okay{width:100%;margin-top:10px;background:var(--acc);color:var(--bg);border:0;font-weight:700}
+</style>
+<footer>
+<p>Privates Hobbyprojekt, experimentell. Mit KI erstellt, nicht unabhängig geprüft.</p>
+<p>Eine Erlaubnis zur Nutzung wird nicht erteilt. Keine Gewähr, kein Support. Wer die App dennoch nutzt, tut dies ohne Erlaubnis und auf eigene Gefahr.</p>
+</footer>
+<dialog id="hinweis" aria-labelledby="ht"><h2 id="ht">Hinweis</h2>
+<p>Privates Hobbyprojekt, experimentell. Mit KI erstellt, nicht unabhängig geprüft.</p>
+<p>Eine Erlaubnis zur Nutzung wird nicht erteilt. Keine Gewähr, kein Support. Wer die App dennoch nutzt, tut dies ohne Erlaubnis und auf eigene Gefahr.</p>
+<button id="okay">Verstanden</button></dialog>
 </main>
 
 <script>
@@ -139,6 +153,11 @@ $('mic').onclick=async()=>{
  an=c.createAnalyser();an.fftSize=4096;c.createMediaStreamSource(stream).connect(an);
  $('msg').textContent='Mikrofon läuft. Eine Saite einzeln anzupfen.';$('mic').textContent='Mikrofon stoppen';
  timer=setInterval(tick,80)};
+// Hinweis beim ersten Öffnen, bis „Verstanden“ getippt ist
+let gelesen=false;try{gelesen=localStorage.getItem('timple-hinweis')==='1'}catch(e){}
+if(!gelesen){$('hinweis').addEventListener('cancel',e=>e.preventDefault());$('hinweis').showModal()}
+$('okay').onclick=()=>{$('hinweis').close();try{localStorage.setItem('timple-hinweis','1')}catch(e){}};
+
 // Offline-Betrieb
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
